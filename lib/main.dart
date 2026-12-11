@@ -1,21 +1,23 @@
-import 'package:fe_sekty/ui/screens/home/choose_role/choose_role.dart';
-import 'package:fe_sekty/ui/screens/home/drivier/drivier_home/driver_home.dart';
-import 'package:fe_sekty/ui/screens/home/drivier/rate_passengers/rate_passengers.dart';
-import 'package:fe_sekty/ui/screens/home/notifications/notification_screen.dart';
-import 'package:fe_sekty/ui/screens/home/ride_groups/ride_groups.dart';
-import 'package:fe_sekty/ui/screens/home/student/book_a_ride/book_a_ride.dart';
-import 'package:fe_sekty/ui/screens/home/student/student_home/student_home.dart';
-import 'package:fe_sekty/ui/screens/onboarding&sign_in/change_password/change_password.dart';
-import 'package:fe_sekty/ui/screens/onboarding&sign_in/create_account/create_account.dart';
-import 'package:fe_sekty/ui/screens/onboarding&sign_in/enter_the_code/enter_the_code.dart';
-import 'package:fe_sekty/ui/screens/onboarding&sign_in/onboarding/onboarding_screen.dart';
-import 'package:fe_sekty/ui/screens/onboarding&sign_in/password_changed/password_changed.dart';
-import 'package:fe_sekty/ui/screens/onboarding&sign_in/password_recovery/password_recovery.dart';
-import 'package:fe_sekty/ui/screens/onboarding&sign_in/sign_in/sign_in.dart';
+import 'package:fe_sekty/utils/resources/app_colors.dart';
+import 'package:fe_sekty/utils/resources/app_router.dart';
 import 'package:fe_sekty/utils/resources/app_routes.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
+
+/// Override for development, e.g. jump straight to a screen with:
+/// flutter run --dart-define=INITIAL_ROUTE=/home
+const String _initialRoute = String.fromEnvironment(
+  'INITIAL_ROUTE',
+  defaultValue: AppRoutes.splashRouteName,
+);
 
 void main() {
+  final WidgetsBinding binding = WidgetsFlutterBinding.ensureInitialized();
+  // Keep the native splash (which shows the logo) on screen while the app
+  // gets ready. SplashScreen releases it once the next screen is ready.
+  if (_initialRoute == AppRoutes.splashRouteName) {
+    FlutterNativeSplash.preserve(widgetsBinding: binding);
+  }
   runApp(const MyApp());
 }
 
@@ -27,24 +29,18 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-        initialRoute: AppRoutes.onboardingRouteName,
-      routes: {
-          AppRoutes.onboardingRouteName:(context)=>OnboardingScreen(),
-        AppRoutes.createAccountRouteName:(context)=>CreateAccount(),
-        AppRoutes.signInRouteName:(context)=>SignIn(),
-        AppRoutes.passwordRecoveryRouteName:(context)=>PasswordRecovery(),
-        AppRoutes.enterTheCodeRouteName:(context)=>EnterTheCode(),
-        AppRoutes.changePasswordRouteName:(context)=>ChangePassword(),
-        AppRoutes.passwordChangedRouteName:(context)=>PasswordChanged(),
-        AppRoutes.chooseRoleRouteName:(context)=>ChooseRole(),
-        AppRoutes.studentHomeRouteName:(context)=>StudentHome(),
-        AppRoutes.driverHomeRouteName:(context)=>DriverHome(),
-        AppRoutes.ratePassengerRouteName:(context)=>RatePassengers(),
-        AppRoutes.bookRideRouteName:(context)=>BookARide(),
-        AppRoutes.rideGroupsRouteName:(context)=>RideGroups(),
-        AppRoutes.notificationScreenRouteName:(context)=>NotificationScreen(),
-      },
+      // Brand colours for surfaces, so page transitions (which fade over the
+      // surface colour) never flash Material's default near-white.
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColors.darkGreenColor,
+          primary: AppColors.darkGreenColor,
+          surface: AppColors.beigeBackGroundColor,
+        ),
+        scaffoldBackgroundColor: AppColors.beigeBackGroundColor,
+      ),
+      initialRoute: _initialRoute,
+      routes: AppRouter.routes,
     );
   }
 }
-

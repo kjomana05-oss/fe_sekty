@@ -1,11 +1,17 @@
+# Native (system) splash. It shows the logo at exactly the size and position
+# SplashScreen (lib/ui/screens/splash/splash_screen.dart) draws it, so the
+# hand-over is invisible and the logo is on screen from the very first frame.
+#
+# Both images put the logo at 180 dp wide (images are 4x density):
+#  - splash_logo.png: 720 px logo, Android 11 and below and iOS.
+#  - splash_logo_android12.png: 1152 px canvas (= 288 dp icon) with the 720 px
+#    logo centred inside Android 12's 768 px safe circle.
+# If you change the logo size, update SplashScreen.logoWidth to match.
+# After editing, regenerate with: dart run flutter_native_splash:create
 flutter_native_splash:
-  #color: "#F0EDE5"
-  background_image: assets/images/splash_screen.png
-  #image: assets/images/splash_screen.png
-  #branding: assets/images/branding.png
-  #branding_bottom_padding: 32
+  color: "#F0EDE5"
+  image: assets/splash/splash_logo.png
 
   android_12:
     color: "#F0EDE5"
-    image: assets/images/splash_screen+12.png
-    #branding:
+    image: assets/splash/splash_logo_android12.png
