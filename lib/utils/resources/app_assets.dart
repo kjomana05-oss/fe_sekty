@@ -1,6 +1,7 @@
 abstract final class AppAssets {
 static const String location_home="assets/images/location_home.png";
 static const String logo ="assets/images/logo.png";
+static const String logo_full ="assets/images/logo_full.png";
 static const String check_image ="assets/images/check_image.png";
 static const String onboarding_1 ="assets/images/onboarding_image_1.png";
 static const String onboarding_2 ="assets/images/onboarding_image_2.png";

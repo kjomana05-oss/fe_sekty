@@ -17,6 +17,8 @@
 
          This Theme is only used starting with V2 of Flutter's Android embedding. -->
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
-        <item name="android:windowBackground">?android:colorBackground</item>
+        <!-- Brand background instead of the default black, so nothing flashes
+             before Flutter draws its first frame. -->
+        <item name="android:windowBackground">@drawable/launch_background</item>
     </style>
 </resources>

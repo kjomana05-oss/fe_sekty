@@ -1,4 +1,6 @@
 abstract final class AppRoutes{
+ static const String splashRouteName="/splash";
+ static const String homeRouteName="/home";
  static const String onboardingRouteName="/onboarding";
  static const String createAccountRouteName="/create_account";
  static const String signInRouteName="/sign_in";

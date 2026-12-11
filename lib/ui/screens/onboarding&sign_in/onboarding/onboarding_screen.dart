@@ -5,12 +5,21 @@ import 'package:fe_sekty/ui/screens/onboarding&sign_in/onboarding/widgets/onboar
 import 'package:fe_sekty/ui/screens/onboarding&sign_in/onboarding/widgets/onboarding_page_indicator.dart';
 import 'package:fe_sekty/utils/resources/app_colors.dart';
 import 'package:fe_sekty/utils/resources/app_routes.dart';
+import 'package:fe_sekty/utils/resources/app_sizes.dart';
+import 'package:fe_sekty/utils/resources/app_styles.dart';
 import 'package:flutter/material.dart';
 
-/// Fraction of the screen height where the bottom card starts.
+/// Fraction of the screen height where the bottom card starts. Short screens
+/// start the card higher so the title and body keep enough room.
 const double _cardTopFraction = 0.53;
+const double _compactCardTopFraction = 0.46;
+const double _compactHeightBreakpoint = 700;
 const double _cardRadius = 28;
 const double _horizontalPadding = 24;
+
+/// Height of the bottom controls (Next button) plus their bottom padding.
+/// Card content is padded by this much so text never slides under them.
+const double _controlsHeight = 56 + 24;
 
 /// Space reserved under the status bar for [OnboardingHeader]
 /// (16 top padding + pill height + a small gap).
@@ -54,12 +63,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _finishOnboarding() {
-    Navigator.pushReplacementNamed(context, AppRoutes.signInRouteName);
+    // Clear the whole stack (splash + onboarding) so Back on Home exits the
+    // app instead of returning to onboarding.
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      AppRoutes.homeRouteName,
+      (route) => false,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final double cardTop = MediaQuery.sizeOf(context).height * _cardTopFraction;
+    final double screenHeight = MediaQuery.sizeOf(context).height;
+    final double cardTop = screenHeight *
+        (screenHeight < _compactHeightBreakpoint
+            ? _compactCardTopFraction
+            : _cardTopFraction);
 
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
@@ -162,6 +181,7 @@ class _OnboardingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double imageHeight = cardTop + _cardRadius;
+    final double screenWidth = MediaQuery.sizeOf(context).width;
     final String? arrivingIn = page.arrivingIn;
 
     return Stack(
@@ -175,7 +195,7 @@ class _OnboardingPage extends StatelessWidget {
         ),
         if (arrivingIn != null)
           Positioned(
-            left: MediaQuery.sizeOf(context).width * 0.58,
+            left: screenWidth * 0.58,
             top: imageHeight * 0.42,
             child: ArrivingChip(time: arrivingIn),
           ),
@@ -190,31 +210,31 @@ class _OnboardingPage extends StatelessWidget {
               borderRadius:
                   BorderRadius.vertical(top: Radius.circular(_cardRadius)),
             ),
-            padding: const EdgeInsets.fromLTRB(
-                _horizontalPadding, 48, _horizontalPadding, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  page.title,
-                  style: const TextStyle(
-                    color: AppColors.blackColor,
-                    fontSize: 26,
-                    height: 1.15,
-                    fontWeight: FontWeight.w800,
-                    fontStyle: FontStyle.italic,
+            // Scrollable so large system font sizes or long translations
+            // never overflow the card; the bottom padding keeps the text
+            // clear of the Skip / Next controls.
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                _horizontalPadding,
+                48,
+                _horizontalPadding,
+                _controlsHeight +
+                    MediaQuery.paddingOf(context).bottom +
+                    AppSizes.spaceL,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    page.title,
+                    style: AppStyles.headline.copyWith(
+                      fontSize: AppSizes.scaled(screenWidth, 26),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  page.body,
-                  style: const TextStyle(
-                    color: AppColors.grayColor,
-                    fontSize: 13,
-                    height: 1.5,
-                  ),
-                ),
-              ],
+                  const SizedBox(height: 14),
+                  Text(page.body, style: AppStyles.body),
+                ],
+              ),
             ),
           ),
         ),
