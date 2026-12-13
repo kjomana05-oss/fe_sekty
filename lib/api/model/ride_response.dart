@@ -39,6 +39,9 @@ class RidesResponse {
     if (rides != null) {
       map['rides'] = rides?.map((v) => v.toJson()).toList();
     }
+    // code و message بيرجعوا من الباك في حالة الخطأ (status != "ok")
+    map['code'] = code;
+    map['message'] = message;
     return map;
   }
 }

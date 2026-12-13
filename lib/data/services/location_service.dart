@@ -1,23 +1,23 @@
 import 'package:fe_sekty/data/models/location_model.dart';
 
-/// Source of the user's current location.
+/// مصدر الموقع الحالي للمستخدم.
 ///
-/// The UI only depends on this interface. To connect a real backend or GPS
-/// provider, implement it (e.g. `ApiLocationService`) and pass the instance to
-/// `HomeScreen(locationService: ...)`; no UI code needs to change.
+/// الواجهة تعتمد على هذه الـ interface فقط. لربط backend حقيقي أو مزوّد GPS،
+/// نفّذها (مثل `ApiLocationService`) ومرّر الـ instance إلى
+/// `HomeScreen(locationService: ...)`؛ دون الحاجة لتغيير أي كود في الواجهة.
 abstract interface class LocationService {
-  /// Returns the user's current location. Throw on failure; the UI shows an
-  /// error message and keeps the last known location.
+  /// يُرجع الموقع الحالي للمستخدم. ارمِ استثناءً عند الفشل؛ فتعرض الواجهة
+  /// رسالة خطأ وتحتفظ بآخر موقع معروف.
   Future<LocationModel> getCurrentLocation();
 }
 
-/// Placeholder used until the real service is ready.
+/// تنفيذ مؤقت يُستخدم إلى أن تجهز الخدمة الحقيقية.
 class MockLocationService implements LocationService {
   const MockLocationService();
 
   @override
   Future<LocationModel> getCurrentLocation() async {
-    // Simulates network latency so the loading state is visible.
+    // يحاكي تأخير الشبكة حتى تظهر حالة التحميل.
     await Future<void>.delayed(const Duration(milliseconds: 600));
     return const LocationModel(
       address: 'Abbas El Akkad, Nasr City',

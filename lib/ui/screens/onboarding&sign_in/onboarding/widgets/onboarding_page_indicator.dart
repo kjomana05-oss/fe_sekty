@@ -1,6 +1,7 @@
 import 'package:fe_sekty/utils/resources/app_colors.dart';
 import 'package:flutter/material.dart';
 
+/// مؤشر الصفحات: نقطة لكل صفحة، والنقطة النشطة تتمدد وتتلون بالأخضر.
 class OnboardingPageIndicator extends StatelessWidget {
   final int count;
   final int currentIndex;
@@ -21,7 +22,7 @@ class OnboardingPageIndicator extends StatelessWidget {
         return AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
-          width: isActive ? 22 : 6,
+          width: isActive ? 22 : 6, // النقطة النشطة أعرض، والتغيير متحرك
           height: 6,
           decoration: BoxDecoration(
             color: isActive ? AppColors.darkGreenColor : AppColors.beigeTapsColor,

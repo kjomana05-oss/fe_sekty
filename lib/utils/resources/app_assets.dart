@@ -1,4 +1,6 @@
+/// مسارات كل الصور والأيقونات (assets) المستخدمة في التطبيق.
 abstract final class AppAssets {
+// الصور (PNG)
 static const String location_home="assets/images/location_home.png";
 static const String logo ="assets/images/logo.png";
 static const String logo_full ="assets/images/logo_full.png";
@@ -7,6 +9,7 @@ static const String onboarding_1 ="assets/images/onboarding_image_1.png";
 static const String onboarding_2 ="assets/images/onboarding_image_2.png";
 static const String onboarding_3 ="assets/images/onboarding_image_3.png";
 
+// الأيقونات (SVG)
 static const String calendar_icon="assets/icons/calendar_icon.svg";
 static const String car_icon="assets/icons/car_icon.svg";
 static const String driver_icon="assets/icons/driver_icon.svg";

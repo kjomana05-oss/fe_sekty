@@ -5,11 +5,10 @@ import 'package:fe_sekty/utils/resources/app_colors.dart';
 import 'package:fe_sekty/utils/resources/app_sizes.dart';
 import 'package:flutter/material.dart';
 
-/// Static map preview with the user's location bar on top.
+/// معاينة خريطة ثابتة يعلوها شريط موقع المستخدم.
 ///
-/// This is a UI mockup: the map is an image with the pin drawn in. Replace
-/// [_MapBackground] with a real map widget once a maps SDK is added; the rest
-/// of the card stays the same.
+/// هذا UI mockup: الخريطة صورة مرسوم عليها الـ pin. استبدل [_MapBackground]
+/// بـ widget خريطة حقيقية عند إضافة maps SDK؛ وباقي البطاقة يبقى كما هو.
 class MapPreviewCard extends StatelessWidget {
   final LocationModel? location;
   final bool isUpdating;
@@ -26,7 +25,7 @@ class MapPreviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Visible map strip above the location bar, proportional to width.
+        // الجزء الظاهر من الخريطة فوق شريط الموقع، متناسب مع العرض.
         final double mapHeight =
             (constraints.maxWidth * 0.32).clamp(84.0, 150.0);
 
@@ -45,7 +44,7 @@ class MapPreviewCard extends StatelessWidget {
                   padding: const EdgeInsets.all(10),
                   child: Column(
                     children: [
-                      SizedBox(height: mapHeight),
+                      SizedBox(height: mapHeight), // يدفع شريط الموقع أسفل الخريطة
                       LocationBar(
                         location: location,
                         isUpdating: isUpdating,
@@ -63,12 +62,13 @@ class MapPreviewCard extends StatelessWidget {
   }
 }
 
+/// خلفية الخريطة (صورة مؤقتة إلى أن تُضاف خريطة حقيقية).
 class _MapBackground extends StatelessWidget {
   const _MapBackground();
 
   @override
   Widget build(BuildContext context) {
-    // The pin sits near the top of the image, so anchor the crop to the top.
+    // الـ pin قريب من أعلى الصورة، لذلك نثبّت القص من الأعلى.
     return Image.asset(
       AppAssets.location_home,
       fit: BoxFit.cover,

@@ -7,22 +7,22 @@ import 'package:fe_sekty/utils/resources/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 
-/// Start-up route behind the app's single splash.
+/// route البدء الذي يقف خلف الـ splash الوحيد في التطبيق.
 ///
-/// The logo is shown by the native (system) splash only, configured in
-/// flutter_native_splash.yaml. That splash stays on screen while this route
-/// prepares [nextRouteName]; then it is released and the system fades it
-/// straight into the ready screen. The logo is therefore drawn by one layer,
-/// once, and never replayed.
+/// الشعار يعرضه الـ native (system) splash فقط، والمُعدّ في
+/// flutter_native_splash.yaml. يبقى هذا الـ splash على الشاشة بينما يجهّز هذا
+/// الـ route الشاشة [nextRouteName]؛ ثم يُحرَّر ويُخفيه النظام بتأثير fade
+/// مباشرة إلى الشاشة الجاهزة. لذلك يُرسم الشعار بطبقة واحدة، مرة واحدة، ولا
+/// يُعاد عرضه.
 ///
-/// This widget draws the same logo in the same place only as a stand-in, in
-/// case a frame of it ever becomes visible (e.g. a slow device).
+/// هذا الـ widget يرسم الشعار نفسه في المكان نفسه كبديل فقط، تحسّبًا لظهور
+/// إطار منه (مثلًا على جهاز بطيء).
 class SplashScreen extends StatefulWidget {
-  /// Logo width in dp. Must match the logo size baked into the native splash
-  /// images (720 px at 4x density = 180 dp); see flutter_native_splash.yaml.
+  /// عرض الشعار بوحدة dp. يجب أن يطابق مقاس الشعار في صور الـ native splash
+  /// (720 px بكثافة 4x = 180 dp)؛ راجع flutter_native_splash.yaml.
   static const double logoWidth = 180;
 
-  final String nextRouteName;
+  final String nextRouteName; // الشاشة التي تُفتح بعد الـ splash
 
   const SplashScreen({
     super.key,
@@ -34,19 +34,19 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  /// Minimum time the splash stays once the app has started, so the logo
-  /// never just flickers past on fast devices.
+  /// أقل مدة يبقى فيها الـ splash بعد بدء التطبيق، حتى لا يومض الشعار
+  /// ويختفي سريعًا على الأجهزة السريعة.
   static const Duration _minDisplayDuration = Duration(milliseconds: 900);
 
-  /// Minimum gap kept on each side on very narrow screens.
+  /// أقل هامش يُترك على كل جانب في الشاشات الضيقة جدًا.
   static const double _minSideMargin = 24;
 
-  bool _started = false;
+  bool _started = false; // يضمن تجهيز الشاشة التالية مرة واحدة فقط
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_started) return;
+    if (_started) return; // didChangeDependencies قد تُستدعى أكثر من مرة
     _started = true;
     _prepareNextScreen();
   }
@@ -54,27 +54,27 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> _prepareNextScreen() async {
     final Stopwatch shownFor = Stopwatch()..start();
 
-    // Decode the next screen's images now, so it appears complete the moment
-    // the splash fades out (the onboarding illustration is large).
+    // فك ترميز صور الشاشة التالية الآن، لتظهر مكتملة لحظة اختفاء الـ splash
+    // (صورة onboarding كبيرة الحجم).
     try {
       await Future.wait([
         precacheImage(const AssetImage(AppAssets.onboarding_1), context),
         precacheImage(const AssetImage(AppAssets.logo), context),
       ]);
     } catch (_) {
-      // A missing image must never keep the app stuck on the splash.
+      // صورة مفقودة يجب ألا تُبقي التطبيق عالقًا على الـ splash أبدًا.
     }
 
-    final Duration remaining = _minDisplayDuration - shownFor.elapsed;
+    final Duration remaining = _minDisplayDuration - shownFor.elapsed; // الوقت المتبقي لإكمال الحد الأدنى للعرض
     if (remaining > Duration.zero) await Future<void>.delayed(remaining);
 
-    if (!mounted) {
+    if (!mounted) { // الـ widget أُزيل: نحرر الـ native splash فقط
       FlutterNativeSplash.remove();
       return;
     }
 
-    // Swap to the next screen without an animation: it happens underneath
-    // the native splash, which provides the only (fade) transition.
+    // الانتقال إلى الشاشة التالية بدون animation: يحدث ذلك تحت الـ native
+    // splash، الذي يوفّر الانتقال الوحيد (fade).
     Navigator.pushReplacement(
       context,
       PageRouteBuilder<void>(
@@ -86,15 +86,15 @@ class _SplashScreenState extends State<SplashScreen> {
       ),
     );
 
-    // Release the native splash once the next screen has been laid out.
+    // تحرير الـ native splash بعد أن يتم تخطيط (layout) الشاشة التالية.
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => FlutterNativeSplash.remove(),
     );
   }
 
   double _logoWidthFor(double screenWidth) {
-    // Before the engine reports the screen size the width is 0; use the
-    // design size then instead of a negative value.
+    // قبل أن يُبلغ الـ engine عن مقاس الشاشة يكون العرض 0؛ نستخدم حينها
+    // مقاس التصميم بدل قيمة سالبة.
     if (screenWidth <= 0) return SplashScreen.logoWidth;
     return math.min(
       SplashScreen.logoWidth,

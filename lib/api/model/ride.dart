@@ -19,6 +19,8 @@
 /// sharedByText : "Shared by driver + 3 riders"
 /// costNote : "Not a taxi fare. The driver pays a share too, so more riders means a lower share for everyone."
 
+// TODO(backend): توحيد شكل JSON الرحلة مع data/models/ride_model.dart (اللي بينشره السائق):
+// هنا المفاتيح camelCase (pickupPoint) وهناك snake_case (pickup_point)، فلازم يتفق الفريق على واحد.
 class Ride {
   Ride({
     this.id,
@@ -48,7 +50,8 @@ class Ride {
     driverName = json['driverName'];
     driverInitials = json['driverInitials'];
     rating = (json['rating'] as num?)?.toDouble();
-    ridesCount = json['ridesCount'];
+    // الأرقام بتتقري كـ num الأول عشان لو الباك بعت 112.0 بدل 112 الكود ميضربش
+    ridesCount = (json['ridesCount'] as num?)?.toInt();
     carModel = json['carModel'];
     carColor = json['carColor'];
     plateNumber = json['plateNumber'];
@@ -57,11 +60,11 @@ class Ride {
     timeRange = json['timeRange'];
     dropoffPoint = json['dropoffPoint'];
     days = json['days'] != null ? List<String>.from(json['days']) : null;
-    seatsLeft = json['seatsLeft'];
+    seatsLeft = (json['seatsLeft'] as num?)?.toInt();
     currency = json['currency'];
-    yourShare = json['yourShare'];
-    totalTripCost = json['totalTripCost'];
-    participantsCount = json['participantsCount'];
+    yourShare = json['yourShare'] as num?;
+    totalTripCost = json['totalTripCost'] as num?;
+    participantsCount = (json['participantsCount'] as num?)?.toInt();
     sharedByText = json['sharedByText'];
     costNote = json['costNote'];
   }

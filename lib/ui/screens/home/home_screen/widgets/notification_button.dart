@@ -4,12 +4,12 @@ import 'package:fe_sekty/utils/resources/app_sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// Bell button with an optional red "unread" dot.
+/// زر الجرس مع نقطة حمراء اختيارية تدل على وجود إشعارات "unread".
 class NotificationButton extends StatelessWidget {
   final bool hasUnread;
   final VoidCallback onTap;
 
-  static const double _size = 40;
+  static const double _size = 40; // مقاس الزر المربع
 
   const NotificationButton({
     super.key,
@@ -39,7 +39,7 @@ class NotificationButton extends StatelessWidget {
                   width: 20,
                   height: 20,
                 ),
-                if (hasUnread)
+                if (hasUnread) // النقطة الحمراء أعلى يمين الجرس
                   Positioned(
                     top: 9,
                     right: 10,

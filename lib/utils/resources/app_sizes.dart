@@ -1,27 +1,29 @@
-/// Shared spacing, radius and responsive sizing helpers.
+/// قيم المسافات وأنصاف أقطار الحواف المشتركة، ودوال مساعدة للمقاسات المتجاوبة.
 abstract final class AppSizes {
+  // أنصاف أقطار الحواف (border radius)
   static const double radiusS = 10;
   static const double radiusM = 14;
   static const double radiusL = 20;
 
+  // مقاييس المسافات بين العناصر
   static const double spaceXS = 4;
   static const double spaceS = 8;
   static const double spaceM = 12;
   static const double spaceL = 16;
   static const double spaceXL = 24;
 
-  /// Width of the phone the designs were drawn for.
+  /// عرض الهاتف الذي رُسمت عليه التصاميم.
   static const double designWidth = 375;
 
-  /// Content never stretches wider than this (large phones, foldables).
+  /// المحتوى لا يتمدد أعرض من هذه القيمة (الهواتف الكبيرة والقابلة للطي).
   static const double maxContentWidth = 520;
 
-  /// Horizontal screen padding that grows slightly on wider phones.
+  /// الهامش الأفقي للشاشة، ويزداد قليلًا في الهواتف الأعرض.
   static double screenPadding(double screenWidth) =>
-      (screenWidth * 0.053).clamp(16.0, 28.0);
+      (screenWidth * 0.053).clamp(16.0, 28.0); // 5.3% من العرض بين 16 و28
 
-  /// Scales [base] proportionally to the screen width relative to
-  /// [designWidth], clamped so text never gets too small or too large.
+  /// يغيّر حجم [base] بنسبة عرض الشاشة إلى [designWidth]، مع حدود دنيا وعليا
+  /// حتى لا يصبح النص صغيرًا أو كبيرًا جدًا.
   static double scaled(
     double screenWidth,
     double base, {
