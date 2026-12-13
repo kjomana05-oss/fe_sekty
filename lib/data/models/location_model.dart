@@ -1,7 +1,7 @@
-/// A user's location as shown in the app.
+/// موقع المستخدم كما يظهر في التطبيق.
 ///
-/// [address] is what the UI displays; the coordinates are optional so the UI
-/// keeps working before a real location / maps service is connected.
+/// [address] هو ما تعرضه الواجهة؛ والإحداثيات اختيارية حتى تظل الواجهة تعمل
+/// قبل ربط خدمة موقع / خرائط حقيقية.
 class LocationModel {
   final String address;
   final double? latitude;
@@ -20,6 +20,9 @@ class LocationModel {
       longitude: (json['longitude'] as num?)?.toDouble(),
     );
   }
+
+  // true لو المكان متحدد بدبوس على الخريطة (عنده lat و lng)
+  bool get hasCoordinates => latitude != null && longitude != null;
 
   Map<String, dynamic> toJson() => {
         'address': address,

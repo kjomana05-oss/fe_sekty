@@ -9,24 +9,25 @@ import 'package:fe_sekty/utils/resources/app_sizes.dart';
 import 'package:fe_sekty/utils/resources/app_styles.dart';
 import 'package:flutter/material.dart';
 
-/// Fraction of the screen height where the bottom card starts. Short screens
-/// start the card higher so the title and body keep enough room.
+/// نسبة ارتفاع الشاشة التي تبدأ عندها البطاقة السفلية. في الشاشات القصيرة
+/// تبدأ البطاقة أعلى حتى يبقى للعنوان والنص مساحة كافية.
 const double _cardTopFraction = 0.53;
 const double _compactCardTopFraction = 0.46;
 const double _compactHeightBreakpoint = 700;
 const double _cardRadius = 28;
 const double _horizontalPadding = 24;
 
-/// Height of the bottom controls (Next button) plus their bottom padding.
-/// Card content is padded by this much so text never slides under them.
+/// ارتفاع أزرار التحكم السفلية (زر Next) مع الـ padding السفلي لها.
+/// يُضاف هذا المقدار كـ padding لمحتوى البطاقة حتى لا ينزلق النص تحتها.
 const double _controlsHeight = 56 + 24;
 
-/// Space reserved under the status bar for [OnboardingHeader]
-/// (16 top padding + pill height + a small gap).
+/// المساحة المحجوزة تحت شريط الحالة لـ [OnboardingHeader]
+/// (16 padding علوي + ارتفاع الكبسولة + فراغ صغير).
 const double _headerInset = 56;
 
 const List<OnboardingModel> _pages = OnboardingModel.pages;
 
+/// شاشات الـ onboarding الثلاث: صورة في الأعلى وبطاقة نص في الأسفل، مع Skip / Next.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -36,14 +37,14 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
-  int _currentIndex = 0;
+  int _currentIndex = 0; // رقم الصفحة الظاهرة حاليًا
 
   bool get _isLastPage => _currentIndex == _pages.length - 1;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Decode every page image up front so swiping never shows a blank frame.
+    // فك ترميز صور كل الصفحات مسبقًا حتى لا يظهر إطار فارغ أثناء السحب.
     for (final page in _pages) {
       precacheImage(AssetImage(page.image), context);
     }
@@ -55,6 +56,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
+  // الانتقال للصفحة التالية بحركة سلسة
   void _goToNextPage() {
     _pageController.nextPage(
       duration: const Duration(milliseconds: 300),
@@ -63,18 +65,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _finishOnboarding() {
-    // Clear the whole stack (splash + onboarding) so Back on Home exits the
-    // app instead of returning to onboarding.
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      AppRoutes.homeRouteName,
-      (route) => false,
-    );
+    // Onboarding ← 05 Create account. تبقى شاشة Onboarding في الأسفل حتى
+    // يرجع زر الرجوع في شاشات الدخول إليها؛ وبعد نجاح Register / Sign in
+    // يُمسح الـ stack بالكامل وتُفتح Home.
+    Navigator.pushNamed(context, AppRoutes.createAccountRouteName);
   }
 
   @override
   Widget build(BuildContext context) {
     final double screenHeight = MediaQuery.sizeOf(context).height;
+    // موضع بداية البطاقة: أعلى قليلًا في الشاشات القصيرة
     final double cardTop = screenHeight *
         (screenHeight < _compactHeightBreakpoint
             ? _compactCardTopFraction
@@ -87,7 +87,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           PageView.builder(
             controller: _pageController,
             itemCount: _pages.length,
-            onPageChanged: (index) => setState(() => _currentIndex = index),
+            onPageChanged: (index) => setState(() => _currentIndex = index), // تحديث الهيدر والمؤشر
             itemBuilder: (context, index) =>
                 _OnboardingPage(page: _pages[index], cardTop: cardTop),
           ),
@@ -122,6 +122,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               top: false,
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 24),
+                // الصفحة الأخيرة: زر "Get started"؛ غيرها: Skip وسهم Next
                 child: _isLastPage
                     ? CustomElevatedButton(
                         text: 'Get started',
@@ -172,6 +173,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
+/// صفحة onboarding واحدة: الصورة، وشريحة الوصول (اختيارية)، وبطاقة النص.
 class _OnboardingPage extends StatelessWidget {
   final OnboardingModel page;
   final double cardTop;
@@ -180,7 +182,7 @@ class _OnboardingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double imageHeight = cardTop + _cardRadius;
+    final double imageHeight = cardTop + _cardRadius; // الصورة تمتد تحت زوايا البطاقة الدائرية
     final double screenWidth = MediaQuery.sizeOf(context).width;
     final String? arrivingIn = page.arrivingIn;
 
@@ -210,9 +212,9 @@ class _OnboardingPage extends StatelessWidget {
               borderRadius:
                   BorderRadius.vertical(top: Radius.circular(_cardRadius)),
             ),
-            // Scrollable so large system font sizes or long translations
-            // never overflow the card; the bottom padding keeps the text
-            // clear of the Skip / Next controls.
+            // قابلة للتمرير حتى لا يفيض النص خارج البطاقة مع أحجام الخط الكبيرة
+            // في النظام أو الترجمات الطويلة؛ والـ padding السفلي يُبعد النص
+            // عن أزرار Skip / Next.
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
                 _horizontalPadding,
@@ -244,6 +246,7 @@ class _OnboardingPage extends StatelessWidget {
 
   Widget _buildImage(BuildContext context) {
     final Color? backdropColor = page.backdropColor;
+    // بدون لون خلفية: الصورة تملأ المساحة العلوية بالكامل
     if (backdropColor == null) {
       return Image.asset(page.image, fit: BoxFit.cover);
     }
@@ -257,10 +260,10 @@ class _OnboardingPage extends StatelessWidget {
         ),
         child: Center(
           child: AspectRatio(
-            aspectRatio: 1, // the illustration is square
-            // The PNG has a white, slightly off-white-bordered background:
-            // multiplying with the backdrop turns white into the backdrop
-            // colour, and the slight zoom + clip crops the border edge.
+            aspectRatio: 1, // الرسمة مربعة
+            // ملف PNG خلفيته بيضاء بحافة مائلة قليلًا للأبيض الباهت:
+            // الدمج بـ multiply مع لون الخلفية يحوّل الأبيض إلى لون الخلفية،
+            // والتكبير البسيط مع القص يُخفي تلك الحافة.
             child: ClipRect(
               child: Transform.scale(
                 scale: 1.1,

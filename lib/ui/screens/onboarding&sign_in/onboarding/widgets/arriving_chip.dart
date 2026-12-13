@@ -1,6 +1,7 @@
 import 'package:fe_sekty/utils/resources/app_colors.dart';
 import 'package:flutter/material.dart';
 
+/// شريحة بيضاء صغيرة تعرض "Arriving in" والوقت المتوقع للوصول فوق صورة الـ onboarding.
 class ArrivingChip extends StatelessWidget {
   final String time;
 
@@ -13,7 +14,7 @@ class ArrivingChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(8),
-        boxShadow: [
+        boxShadow: [ // ظل خفيف ليبرز فوق الصورة
           BoxShadow(
             color: AppColors.blackColor.withValues(alpha: 0.08),
             blurRadius: 8,

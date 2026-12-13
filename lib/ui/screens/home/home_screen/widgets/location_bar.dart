@@ -4,7 +4,7 @@ import 'package:fe_sekty/utils/resources/app_sizes.dart';
 import 'package:fe_sekty/utils/resources/app_styles.dart';
 import 'package:flutter/material.dart';
 
-/// "My location" bar with the current address and an Update button.
+/// شريط "My location" يعرض العنوان الحالي مع زر Update.
 class LocationBar extends StatelessWidget {
   final LocationModel? location;
   final bool isUpdating;
@@ -19,7 +19,7 @@ class LocationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String address = location?.address ?? 'Locating…';
+    final String address = location?.address ?? 'Locating…'; // نص مؤقت حتى يصل الموقع
 
     return Container(
       padding: const EdgeInsets.all(10),
@@ -74,6 +74,7 @@ class LocationBar extends StatelessWidget {
   }
 }
 
+/// زر Update: يعرض مؤشر تحميل بدل النص أثناء تحديث الموقع.
 class _UpdateButton extends StatelessWidget {
   final bool isUpdating;
   final VoidCallback onPressed;
@@ -83,11 +84,11 @@ class _UpdateButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
-      onPressed: isUpdating ? null : onPressed,
+      onPressed: isUpdating ? null : onPressed, // تعطيل الزر أثناء التحديث
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.darkGreenColor,
         foregroundColor: AppColors.whiteColor,
-        // Keep the brand colour while loading instead of greying out.
+        // الإبقاء على لون الهوية أثناء التحميل بدل التحول إلى الرمادي.
         disabledBackgroundColor: AppColors.darkGreenColor,
         disabledForegroundColor: AppColors.whiteColor,
         elevation: 0,

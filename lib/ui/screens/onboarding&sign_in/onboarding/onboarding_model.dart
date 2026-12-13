@@ -2,16 +2,17 @@ import 'package:fe_sekty/utils/resources/app_assets.dart';
 import 'package:fe_sekty/utils/resources/app_colors.dart';
 import 'package:flutter/material.dart';
 
+/// بيانات صفحة onboarding واحدة (الصورة والعنوان والنص).
 class OnboardingModel {
   final String image;
   final String title;
   final String body;
 
-  /// When set, the image is a standalone illustration shown centered on this
-  /// colour instead of filling the top area edge to edge.
+  /// عند تحديده، تكون الصورة رسمة مستقلة تُعرض في المنتصف فوق هذا اللون
+  /// بدلًا من أن تملأ المساحة العلوية من الحافة للحافة.
   final Color? backdropColor;
 
-  /// When set, an "Arriving in" chip with this time is shown over the image.
+  /// عند تحديده، تظهر شريحة "Arriving in" بهذا الوقت فوق الصورة.
   final String? arrivingIn;
 
   const OnboardingModel({
@@ -22,6 +23,7 @@ class OnboardingModel {
     this.arrivingIn,
   });
 
+  // الصفحات الثلاث بترتيب عرضها
   static const List<OnboardingModel> pages = [
     OnboardingModel(
       image: AppAssets.onboarding_1,

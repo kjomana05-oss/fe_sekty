@@ -1,10 +1,10 @@
 import 'package:fe_sekty/utils/resources/app_colors.dart';
 import 'package:flutter/material.dart';
 
-/// Shared text styles. Override colour or size with `copyWith` at the call
-/// site instead of declaring new one-off styles.
+/// أنماط النصوص المشتركة. غيّر اللون أو الحجم باستخدام `copyWith` في مكان
+/// الاستخدام بدل تعريف أنماط جديدة لمرة واحدة.
 abstract final class AppStyles {
-  /// Large italic headline used for screen titles (onboarding, home).
+  /// عنوان كبير مائل يُستخدم لعناوين الشاشات (onboarding، home).
   static const TextStyle headline = TextStyle(
     color: AppColors.blackColor,
     fontSize: 26,
@@ -13,18 +13,21 @@ abstract final class AppStyles {
     fontStyle: FontStyle.italic,
   );
 
+  /// نص الفقرات العادي.
   static const TextStyle body = TextStyle(
     color: AppColors.grayColor,
     fontSize: 13,
     height: 1.5,
   );
 
+  /// نص الترحيب ("Welcome back").
   static const TextStyle greeting = TextStyle(
     color: AppColors.darkGreenColor,
     fontSize: 13,
     fontWeight: FontWeight.w500,
   );
 
+  /// عنوان البطاقة ونصها الفرعي.
   static const TextStyle cardTitle = TextStyle(
     color: AppColors.blackColor,
     fontSize: 15,
@@ -55,6 +58,7 @@ abstract final class AppStyles {
     fontWeight: FontWeight.w600,
   );
 
+  /// تسميات شريط التنقل السفلي.
   static const TextStyle navLabel = TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w500,

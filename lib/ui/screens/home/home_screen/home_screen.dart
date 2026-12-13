@@ -1,4 +1,5 @@
 import 'package:fe_sekty/data/models/location_model.dart';
+import 'package:fe_sekty/data/services/car_setup_repository.dart';
 import 'package:fe_sekty/data/services/location_service.dart';
 import 'package:fe_sekty/ui/reusable_widget/app_bottom_nav_bar.dart';
 import 'package:fe_sekty/ui/screens/home/home_screen/widgets/home_header.dart';
@@ -11,14 +12,14 @@ import 'package:fe_sekty/utils/resources/app_sizes.dart';
 import 'package:fe_sekty/utils/resources/app_styles.dart';
 import 'package:flutter/material.dart';
 
-/// N01 · Home: greets the user, shows their location and lets them join or
-/// create a ride.
+/// N01 · Home: ترحّب بالمستخدم، وتعرض موقعه، وتتيح له الانضمام إلى رحلة أو
+/// إنشاء رحلة.
 ///
-/// Integration points for the backend:
-/// * [locationService]: where "My location" and the Update button get data.
-/// * [onJoinRide] / [onCreateRide] / [onNotificationsTap]: override the
-///   default navigation when the real flows are ready.
-/// * [hasUnreadNotifications]: drives the red dot on the bell.
+/// نقاط الربط مع الـ backend:
+/// * [locationService]: مصدر بيانات "My location" وزر Update.
+/// * [onJoinRide] / [onCreateRide] / [onNotificationsTap]: تستبدل التنقل
+///   الافتراضي عندما تصبح الـ flows الحقيقية جاهزة.
+/// * [hasUnreadNotifications]: تتحكم في النقطة الحمراء على أيقونة الجرس.
 class HomeScreen extends StatefulWidget {
   final LocationService locationService;
   final VoidCallback? onJoinRide;
@@ -33,28 +34,32 @@ class HomeScreen extends StatefulWidget {
     this.onCreateRide,
     this.onNotificationsTap,
     this.hasUnreadNotifications = true,
+    this.carSetupRepository = const InMemoryCarSetupRepository(),
   });
+
+  /// يحدد ما إذا كان "Create a ride" سيفتح إعداد السيارة (لمرة واحدة) أولًا.
+  final CarSetupRepository carSetupRepository;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  LocationModel? _location;
-  bool _isUpdatingLocation = false;
+  LocationModel? _location; // null حتى يصل أول موقع
+  bool _isUpdatingLocation = false; // يُظهر مؤشر التحميل في زر Update
 
   @override
   void initState() {
     super.initState();
-    _updateLocation();
+    _updateLocation(); // جلب الموقع فور فتح الشاشة
   }
 
   Future<void> _updateLocation() async {
-    if (_isUpdatingLocation) return;
+    if (_isUpdatingLocation) return; // منع الطلبات المتكررة أثناء التحديث
     setState(() => _isUpdatingLocation = true);
     try {
-      final LocationModel location =
-          await widget.locationService.getCurrentLocation();
+      final LocationModel location = await widget.locationService
+          .getCurrentLocation();
       if (!mounted) return;
       setState(() => _location = location);
     } catch (_) {
@@ -67,19 +72,29 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void _openRoute(String routeName) =>
-      Navigator.pushNamed(context, routeName);
+  void _openRoute(String routeName) => Navigator.pushNamed(context, routeName); // push فوق Home حتى يعود Back إليها
+
+  /// السائق لأول مرة يُعدّ سيارته قبل إنشاء رحلة؛ بعد ذلك ينتقل
+  /// "Create a ride" مباشرة إلى شاشة Create Ride.
+  Future<void> _onCreateRide() async {
+    final bool setupDone = await widget.carSetupRepository
+        .isCarSetupCompleted();
+    if (!mounted) return;
+    _openRoute(
+      setupDone ? AppRoutes.createRideRouteName : AppRoutes.yourCarRouteName,
+    );
+  }
 
   void _onTabSelected(AppTab tab) {
     switch (tab) {
-      case AppTab.home:
+      case AppTab.home: // نحن بالفعل في Home
         break;
       case AppTab.ride:
         _openRoute(AppRoutes.ridesNearYouRouteName);
       case AppTab.group:
         _openRoute(AppRoutes.rideGroupsRouteName);
       case AppTab.profile:
-        // No profile screen yet.
+        // لا توجد شاشة profile بعد.
         break;
     }
   }
@@ -87,7 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.sizeOf(context).width;
-    final double horizontalPadding = AppSizes.screenPadding(screenWidth);
+    final double horizontalPadding = AppSizes.screenPadding(screenWidth); // هامش أفقي يتناسب مع عرض الشاشة
 
     return Scaffold(
       backgroundColor: AppColors.beigeBackGroundColor,
@@ -106,14 +121,16 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           child: Center(
             child: ConstrainedBox(
-              constraints:
-                  const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
+              constraints: const BoxConstraints(
+                maxWidth: AppSizes.maxContentWidth,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   HomeHeader(
                     hasUnreadNotifications: widget.hasUnreadNotifications,
-                    onNotificationsTap: widget.onNotificationsTap ??
+                    onNotificationsTap:
+                        widget.onNotificationsTap ??
                         () => _openRoute(AppRoutes.notificationScreenRouteName),
                   ),
                   const SizedBox(height: AppSizes.spaceXL),
@@ -132,8 +149,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     onUpdate: _updateLocation,
                   ),
                   const SizedBox(height: AppSizes.spaceL),
-                  // IntrinsicHeight keeps both cards the same height even
-                  // when one subtitle wraps to more lines.
+                  // IntrinsicHeight يُبقي البطاقتين بنفس الارتفاع حتى لو
+                  // التفّ النص الفرعي لإحداهما على أسطر أكثر.
                   IntrinsicHeight(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -143,8 +160,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             iconAsset: AppAssets.student_icon,
                             title: 'Join a ride',
                             subtitle: "I'm a student. Find a seat near me",
-                            onTap: widget.onJoinRide ??
-                                () => _openRoute(AppRoutes.studentHomeRouteName),
+                            onTap:
+                                widget.onJoinRide ??
+                                () =>
+                                    _openRoute(AppRoutes.studentHomeRouteName),
                           ),
                         ),
                         const SizedBox(width: AppSizes.spaceM),
@@ -154,8 +173,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             title: 'Create a ride',
                             subtitle: "I'm a driver. Offer my seats",
                             highlighted: true,
-                            onTap: widget.onCreateRide ??
-                                () => _openRoute(AppRoutes.driverHomeRouteName),
+                            onTap: widget.onCreateRide ?? _onCreateRide,
                           ),
                         ),
                       ],

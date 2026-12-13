@@ -4,7 +4,7 @@ import 'package:fe_sekty/utils/resources/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 
-/// Override for development, e.g. jump straight to a screen with:
+/// تجاوز للتطوير، مثلًا للانتقال مباشرة إلى شاشة معيّنة:
 /// flutter run --dart-define=INITIAL_ROUTE=/home
 const String _initialRoute = String.fromEnvironment(
   'INITIAL_ROUTE',
@@ -13,8 +13,8 @@ const String _initialRoute = String.fromEnvironment(
 
 void main() {
   final WidgetsBinding binding = WidgetsFlutterBinding.ensureInitialized();
-  // Keep the native splash (which shows the logo) on screen while the app
-  // gets ready. SplashScreen releases it once the next screen is ready.
+  // إبقاء الـ native splash (الذي يعرض الشعار) على الشاشة بينما يتجهّز
+  // التطبيق. SplashScreen يحرّره عندما تصبح الشاشة التالية جاهزة.
   if (_initialRoute == AppRoutes.splashRouteName) {
     FlutterNativeSplash.preserve(widgetsBinding: binding);
   }
@@ -24,13 +24,13 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
+  // هذا الـ widget هو جذر التطبيق.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      // Brand colours for surfaces, so page transitions (which fade over the
-      // surface colour) never flash Material's default near-white.
+      // ألوان الهوية للأسطح، حتى لا تومض انتقالات الصفحات (التي تتلاشى فوق
+      // لون السطح) بلون Material الافتراضي القريب من الأبيض.
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: AppColors.darkGreenColor,
@@ -39,8 +39,8 @@ class MyApp extends StatelessWidget {
         ),
         scaffoldBackgroundColor: AppColors.beigeBackGroundColor,
       ),
-      initialRoute: _initialRoute,
-      routes: AppRouter.routes,
+      initialRoute: _initialRoute, // الـ splash افتراضيًا
+      routes: AppRouter.routes, // جدول كل الـ routes في AppRouter
     );
   }
 }

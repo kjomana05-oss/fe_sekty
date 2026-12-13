@@ -4,7 +4,7 @@ import 'package:fe_sekty/utils/resources/app_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// Tabs of the main bottom navigation, in display order.
+/// تبويبات شريط التنقل السفلي الرئيسي، بترتيب ظهورها.
 enum AppTab {
   home('Home', AppAssets.home_icon),
   ride('Ride', AppAssets.car_icon),
@@ -17,7 +17,7 @@ enum AppTab {
   const AppTab(this.label, this.icon);
 }
 
-/// Bottom navigation bar shared by the main screens.
+/// شريط التنقل السفلي المشترك بين الشاشات الرئيسية.
 class AppBottomNavBar extends StatelessWidget {
   final AppTab currentTab;
   final ValueChanged<AppTab> onTabSelected;
@@ -45,7 +45,7 @@ class AppBottomNavBar extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           child: Row(
             children: [
-              for (final tab in AppTab.values)
+              for (final tab in AppTab.values) // عنصر لكل تبويب بعرض متساوٍ
                 Expanded(
                   child: _NavItem(
                     tab: tab,
@@ -61,6 +61,7 @@ class AppBottomNavBar extends StatelessWidget {
   }
 }
 
+/// عنصر تبويب واحد: أيقونة SVG وتحتها الاسم، ويتلوّن حسب حالة الاختيار.
 class _NavItem extends StatelessWidget {
   final AppTab tab;
   final bool isSelected;
@@ -74,6 +75,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // أخضر للتبويب المختار، ورمادي باهت للباقي
     final Color color = isSelected
         ? AppColors.darkGreenColor
         : AppColors.grayColor.withValues(alpha: 0.5);
@@ -82,7 +84,7 @@ class _NavItem extends StatelessWidget {
       selected: isSelected,
       button: true,
       label: tab.label,
-      excludeSemantics: true,
+      excludeSemantics: true, // قارئ الشاشة يقرأ الاسم مرة واحدة فقط
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),

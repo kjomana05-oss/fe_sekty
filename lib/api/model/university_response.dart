@@ -31,6 +31,9 @@ class UniversityResponse {
     if (universities != null) {
       map['universities'] = universities?.map((v) => v.toJson()).toList();
     }
+    // code و message بيرجعوا من الباك في حالة الخطأ (status != "ok")
+    map['code'] = code;
+    map['message'] = message;
     return map;
   }
 }

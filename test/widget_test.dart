@@ -1,9 +1,9 @@
-// This is a basic Flutter widget test.
+// هذا widget test أساسي في Flutter.
 //
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+// للتفاعل مع widget داخل الاختبار، استخدم الأداة WidgetTester من الحزمة
+// flutter_test. مثلًا يمكنك إرسال إيماءات tap وscroll. ويمكنك أيضًا استخدام
+// WidgetTester للعثور على widgets فرعية في الـ widget tree، وقراءة النصوص،
+// والتحقق من صحة قيم خصائص الـ widgets.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,18 +12,18 @@ import 'package:fe_sekty/main.dart';
 
 void main() {
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+    // بناء التطبيق وتشغيل frame.
     await tester.pumpWidget(const MyApp());
 
-    // Verify that our counter starts at 0.
+    // التحقق من أن العدّاد يبدأ من 0.
     expect(find.text('0'), findsOneWidget);
     expect(find.text('1'), findsNothing);
 
-    // Tap the '+' icon and trigger a frame.
+    // الضغط على أيقونة '+' وتشغيل frame.
     await tester.tap(find.byIcon(Icons.add));
     await tester.pump();
 
-    // Verify that our counter has incremented.
+    // التحقق من أن العدّاد قد زاد.
     expect(find.text('0'), findsNothing);
     expect(find.text('1'), findsOneWidget);
   });

@@ -2,7 +2,7 @@ import 'package:fe_sekty/ui/screens/home/home_screen/widgets/notification_button
 import 'package:fe_sekty/utils/resources/app_assets.dart';
 import 'package:flutter/material.dart';
 
-/// Top row of the home screen: app logo and notifications button.
+/// الصف العلوي في شاشة Home: شعار التطبيق وزر الإشعارات.
 class HomeHeader extends StatelessWidget {
   final bool hasUnreadNotifications;
   final VoidCallback onNotificationsTap;
@@ -17,7 +17,7 @@ class HomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(
+        Expanded( // الشعار يأخذ المساحة المتبقية ويلتصق باليسار
           child: Align(
             alignment: Alignment.centerLeft,
             child: Image.asset(

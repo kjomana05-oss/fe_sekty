@@ -4,9 +4,9 @@ import 'package:fe_sekty/utils/resources/app_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// Tappable card for choosing a role ("Join a ride" / "Create a ride").
+/// بطاقة قابلة للضغط لاختيار الدور ("Join a ride" / "Create a ride").
 ///
-/// [highlighted] switches to the filled dark-green variant.
+/// [highlighted] تحوّلها إلى النسخة المملوءة باللون الأخضر الداكن.
 class RoleActionCard extends StatelessWidget {
   final String iconAsset;
   final String title;
@@ -25,6 +25,7 @@ class RoleActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // الألوان تتبدّل حسب highlighted (بطاقة مملوءة أو بيضاء).
     final Color background =
         highlighted ? AppColors.darkGreenColor : AppColors.whiteColor;
     final Color titleColor =
@@ -75,8 +76,8 @@ class RoleActionCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 28),
-                // Pushes the text to the bottom when the sibling card is
-                // taller, so both cards line up.
+                // يدفع النص إلى الأسفل عندما تكون البطاقة المجاورة أطول،
+                // لتتحاذى البطاقتان.
                 const Spacer(),
                 Text(
                   title,
