@@ -75,7 +75,7 @@ class _HomeScreenState extends State<HomeScreen> {
       case AppTab.home:
         break;
       case AppTab.ride:
-        _openRoute(AppRoutes.bookRideRouteName);
+        _openRoute(AppRoutes.ridesNearYouRouteName);
       case AppTab.group:
         _openRoute(AppRoutes.rideGroupsRouteName);
       case AppTab.profile:

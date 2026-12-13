@@ -4,7 +4,7 @@ import 'package:fe_sekty/ui/screens/home/drivier/rate_passengers/rate_passengers
 import 'package:fe_sekty/ui/screens/home/home_screen/home_screen.dart';
 import 'package:fe_sekty/ui/screens/home/notifications/notification_screen.dart';
 import 'package:fe_sekty/ui/screens/home/ride_groups/ride_groups.dart';
-import 'package:fe_sekty/ui/screens/home/student/book_a_ride/book_a_ride.dart';
+import 'package:fe_sekty/ui/screens/home/student/rides_near_you/rides_near_you.dart';
 import 'package:fe_sekty/ui/screens/home/student/student_home/student_home.dart';
 import 'package:fe_sekty/ui/screens/onboarding&sign_in/change_password/change_password.dart';
 import 'package:fe_sekty/ui/screens/onboarding&sign_in/create_account/create_account.dart';
@@ -16,6 +16,8 @@ import 'package:fe_sekty/ui/screens/onboarding&sign_in/sign_in/sign_in.dart';
 import 'package:fe_sekty/ui/screens/splash/splash_screen.dart';
 import 'package:fe_sekty/utils/resources/app_routes.dart';
 import 'package:flutter/material.dart';
+
+import '../../ui/screens/home/student/student_home/where.to.screen.dart';
 
 /// Maps every route name in [AppRoutes] to the screen it shows.
 abstract final class AppRouter {
@@ -33,9 +35,13 @@ abstract final class AppRouter {
     AppRoutes.studentHomeRouteName: (context) => const StudentHome(),
     AppRoutes.driverHomeRouteName: (context) => const DriverHome(),
     AppRoutes.ratePassengerRouteName: (context) => const RatePassengers(),
-    AppRoutes.bookRideRouteName: (context) => const BookARide(),
+    AppRoutes.ridesNearYouRouteName: (context) => const RidesNearYou(),
     AppRoutes.rideGroupsRouteName: (context) => const RideGroups(),
     AppRoutes.notificationScreenRouteName: (context) =>
         const NotificationScreen(),
+
+    AppRoutes.whereToRouteName: (context) => const WhereToScreen(),
+   // AppRoutes.tripDetailsRouteName: (context) => const TripDetailsScreen(),
+   // AppRoutes.rateTripRouteName: (context) => const RateTripScreen(),
   };
 }
