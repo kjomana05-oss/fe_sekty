@@ -19,7 +19,7 @@ class ChangePassword extends StatefulWidget {
 
   const ChangePassword({
     super.key,
-    this.repository = const MockAuthRepository(),
+    this.repository = defaultAuthRepository,
   });
 
   @override

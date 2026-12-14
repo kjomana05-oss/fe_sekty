@@ -1,3 +1,4 @@
+import 'package:fe_sekty/api/api_client.dart';
 import 'dart:collection';
 
 import 'package:fe_sekty/data/models/location_model.dart';
@@ -30,7 +31,7 @@ class CreateRideScreen extends StatefulWidget {
 
   const CreateRideScreen({
     super.key,
-    this.repository = const MockRideRepository(),
+    this.repository = defaultRideRepository,
   });
 
   @override
@@ -256,11 +257,16 @@ class _CreateRideScreenState extends State<CreateRideScreen> {
         const SnackBar(content: Text('Your ride is published.')),
       );
       navigator.pop(); // الرجوع إلى Home
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       setState(() => _isPublishing = false); // إعادة تفعيل النموذج للمحاولة مجددًا
+      // رسالة الباك لو موجودة (مثلًا: بيانات العربية لسه تحت المراجعة)
       messenger.showSnackBar(
-        const SnackBar(content: Text("Couldn't publish your ride. Try again.")),
+        SnackBar(
+          content: Text(error is ApiException
+              ? error.message
+              : "Couldn't publish your ride. Try again."),
+        ),
       );
     }
   }

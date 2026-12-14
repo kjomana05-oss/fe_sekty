@@ -20,7 +20,7 @@ class EnterTheCode extends StatefulWidget {
   // مصدر عمليات الحساب (حاليًا Mock).
   final AuthRepository repository;
 
-  const EnterTheCode({super.key, this.repository = const MockAuthRepository()});
+  const EnterTheCode({super.key, this.repository = defaultAuthRepository});
 
   @override
   State<EnterTheCode> createState() => _EnterTheCodeState();

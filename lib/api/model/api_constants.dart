@@ -1,12 +1,20 @@
 class ApiConstants {
 
-  // اسم ال server
-  // authority => server,s name
-  // TODO(backend): حطي هنا الـ host بس من غير https:// ولا / في الآخر (مثال: "api.sekty.com").
-  static const String baseUrl = "YOUR_MOCK_BASE_URL";
+  // عنوان الـ API الكامل (بروتوكول + host + port + المسار)، من غير / في الآخر.
+  // الافتراضي: الباك اللوكال من الـ Android emulator (10.0.2.2 = localhost بتاع الكمبيوتر).
+  // للتغيير من غير تعديل كود:
+  // flutter run --dart-define=USE_MOCK_API=false --dart-define=API_BASE_URL=http://10.0.2.2:5000/api/mobile/v1
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://10.0.2.2:5000/api/mobile/v1',
+  );
 
-  // TODO(backend): لو الـ API محتاج مفتاح أو توكن، يتحط في headers الطلبات (مش في الكود)،
-  // والتوكن ييجي من UserSession بعد تسجيل الدخول.
+  // سيرفر تسجيل الدخول (OpenIddict) على نفس الـ host: POST /connect/token
+  static Uri get tokenUrl => Uri.parse(baseUrl).replace(path: '/connect/token', query: null);
+
+  // الـ client اللي متسجل في الباك للموبايل (public client، من غير secret).
+  static const String clientId = 'FeSekty_Mobile';
+  static const String scope = 'offline_access FeSekty';
 
   /// `true` = الداتا المؤقتة (mock)، `false` = الـ API الحقيقي.
   /// الافتراضي mock؛ وللتجربة مع الباك من غير تعديل كود:

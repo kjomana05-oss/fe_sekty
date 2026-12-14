@@ -1,3 +1,4 @@
+import 'package:fe_sekty/api/api_client.dart';
 import 'package:fe_sekty/data/models/location_model.dart';
 import 'package:fe_sekty/data/services/car_setup_repository.dart';
 import 'package:fe_sekty/data/services/location_service.dart';
@@ -34,7 +35,7 @@ class HomeScreen extends StatefulWidget {
     this.onCreateRide,
     this.onNotificationsTap,
     this.hasUnreadNotifications = true,
-    this.carSetupRepository = const InMemoryCarSetupRepository(),
+    this.carSetupRepository = defaultCarSetupRepository,
   });
 
   /// يحدد ما إذا كان "Create a ride" سيفتح إعداد السيارة (لمرة واحدة) أولًا.
@@ -77,8 +78,18 @@ class _HomeScreenState extends State<HomeScreen> {
   /// السائق لأول مرة يُعدّ سيارته قبل إنشاء رحلة؛ بعد ذلك ينتقل
   /// "Create a ride" مباشرة إلى شاشة Create Ride.
   Future<void> _onCreateRide() async {
-    final bool setupDone = await widget.carSetupRepository
-        .isCarSetupCompleted();
+    final bool setupDone;
+    try {
+      setupDone = await widget.carSetupRepository.isCarSetupCompleted();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(error is ApiException
+            ? error.message
+            : "Couldn't check your car details. Try again."),
+      ));
+      return;
+    }
     if (!mounted) return;
     _openRoute(
       setupDone ? AppRoutes.createRideRouteName : AppRoutes.yourCarRouteName,

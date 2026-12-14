@@ -17,7 +17,7 @@ class PasswordRecovery extends StatefulWidget {
 
   const PasswordRecovery({
     super.key,
-    this.repository = const MockAuthRepository(),
+    this.repository = defaultAuthRepository,
   });
 
   @override

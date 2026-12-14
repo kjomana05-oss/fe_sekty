@@ -1,3 +1,7 @@
+import 'package:fe_sekty/api/api_client.dart';
+import 'package:fe_sekty/api/model/api_constants.dart';
+import 'package:fe_sekty/data/services/user_session.dart';
+
 /// يرميه [AuthRepository] برسالة يمكن عرضها للمستخدم كما هي.
 class AuthException implements Exception {
   final String message; // رسالة الخطأ الجاهزة للعرض
@@ -38,6 +42,10 @@ abstract interface class AuthRepository {
   });
 }
 
+/// الـ repository اللي الشاشات بتستخدمه افتراضيًا: mock أو الـ API حسب USE_MOCK_API.
+const AuthRepository defaultAuthRepository =
+    ApiConstants.useMockData ? MockAuthRepository() : HttpAuthRepository();
+
 /// backend تجريبي: ينتظر لحظة ثم ينجح، حتى تظهر حالات التحميل.
 /// أي كود من 5 أرقام مقبول.
 class MockAuthRepository implements AuthRepository {
@@ -77,6 +85,79 @@ class MockAuthRepository implements AuthRepository {
     required String code,
     required String newPassword,
   }) => Future<void>.delayed(_delay);
+}
+
+/// التنفيذ الحقيقي على الباك (/api/mobile/v1 + /connect/token).
+class HttpAuthRepository implements AuthRepository {
+  const HttpAuthRepository();
+
+  // أي خطأ من الـ API بيتحول لـ AuthException عشان الشاشات تعرضه زي ما هو.
+  Future<T> _guard<T>(Future<T> Function() action) async {
+    try {
+      return await action();
+    } on ApiException catch (e) {
+      throw AuthException(e.message);
+    }
+  }
+
+  @override
+  Future<void> register({
+    required String firstName,
+    required String lastName,
+    required String phone,
+    required String email,
+    required String password,
+  }) => _guard(() async {
+    await ApiClient.post('/auth/register', body: {
+      'firstName': firstName,
+      'lastName': lastName,
+      'phone': phone,
+      'email': email,
+      'password': password,
+    });
+    // الحساب بيتفعل على طول، فبندخل بيه عشان ناخد التوكن.
+    await _signIn(email, password);
+  });
+
+  @override
+  Future<void> signIn({required String email, required String password}) =>
+      _guard(() => _signIn(email, password));
+
+  Future<void> _signIn(String email, String password) async {
+    final dynamic token = await ApiClient.postForm(ApiConstants.tokenUrl, {
+      'grant_type': 'password',
+      'client_id': ApiConstants.clientId,
+      'scope': ApiConstants.scope,
+      'username': email.trim(),
+      'password': password,
+    });
+    UserSession.setTokens(
+      accessToken: token['access_token'] as String,
+      refreshToken: token['refresh_token'] as String?,
+    );
+    // الجامعة الحقيقية من حساب المستخدم (بدل التخمين من الإيميل).
+    final dynamic me = await ApiClient.get('/profile/me');
+    UserSession.setUniversityName(me['universityName'] as String?);
+  }
+
+  @override
+  Future<void> sendResetCode(String email) =>
+      _guard(() => ApiClient.post('/auth/password/forgot', body: {'email': email}));
+
+  @override
+  Future<void> verifyResetCode({required String email, required String code}) =>
+      _guard(() => ApiClient.post('/auth/password/verify-code', body: {'email': email, 'code': code}));
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) => _guard(() => ApiClient.post('/auth/password/reset', body: {
+    'email': email,
+    'code': code,
+    'newPassword': newPassword,
+  }));
 }
 
 /// بيانات تُنقل من "Enter the code" (08) إلى "Change password" (09).
