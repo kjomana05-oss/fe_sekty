@@ -1,11 +1,9 @@
-import 'dart:convert';
-
+import 'package:fe_sekty/api/api_client.dart';
 import 'package:fe_sekty/api/model/api_constants.dart';
 import 'package:fe_sekty/api/model/api_end_points.dart';
 import 'package:fe_sekty/api/model/ride.dart';
 import 'package:fe_sekty/api/model/university.dart';
 import 'package:fe_sekty/api/model/university_response.dart';
-import 'package:http/http.dart' as http;
 
 import 'model/ride_response.dart';
 
@@ -39,32 +37,11 @@ class ApiManager {
         );
       }
 
-      // كود الـ API الحقيقي (فعّليه لما الباك يخلص وشيلي الداتا المؤقتة اللي فوق)
-      // بيشتغل تلقائيًا لما ApiConstants.useMockData = false
-      // https ده نوع ال protocol
-      Uri url = Uri.https(
-        ApiConstants.baseUrl,
-        ApiEndPoints.universitiesApi,
-      );
-//كده انا عملت ال request
-
-      //دي ال Type بتاع ال API (get)
-      // TODO(backend): إضافة headers: {'Authorization': 'Bearer <token>'} لما الـ auth يجهز.
-      var response = await http.get(url).timeout(ApiConstants.requestTimeout);
-      // و هو هيرد عليا ب feature response عشان كده عملت ال function دي await
-
-      // ال Response جاي في ال body
-      var responseBody = response.body; //ال body من نوع string
-      // ال body عندي string و هو من نوع json ف هحول من string ل json
-      //string ==> json
-      var json = jsonDecode(responseBody);
-
-      // و انا مش بشتغل ب json بشتغل ب object ف هحول من json ل object
-      //json ==> object
+      // الـ API الحقيقي (لما ApiConstants.useMockData = false): GET {baseUrl}/universities
+      // ApiClient بيبني الـ URL، يحط التوكن، ويحوّل الـ json، ويرمي ApiException برسالة الباك لو فشل.
+      var json = await ApiClient.get(ApiEndPoints.universitiesApi);
       return UniversityResponse.fromJson(json);
 
-      // اختصار لل 3 سطور اللي فوق
-      // UniversityResponse.fromJson(jsonDecode(response.body));
 
     } catch (e) {
       rethrow;
@@ -169,37 +146,15 @@ class ApiManager {
         );
       }
 
-      // كود الـ API الحقيقي (فعّليه لما الباك يخلص وشيلي الداتا المؤقتة اللي فوق)
-      // بيشتغل تلقائيًا لما ApiConstants.useMockData = false
-      // https ده نوع ال protocol
-      Uri url = Uri.https(
-        ApiConstants.baseUrl,
+      // الـ API الحقيقي: GET {baseUrl}/rides?origin=...&destination=...
+      // الباك بيرجّع رحلات جامعة المستخدم اللي فيها مقاعد فاضية في يوم جاي (مع التوكن).
+      // الـ parameter بيتبعت بس لو مش null
+      var json = await ApiClient.get(
         ApiEndPoints.ridesApi,
-        {
-          // الـ ? معناها: الـ parameter بيتبعت بس لو مش null
-          'origin': ?origin,
-          'destination': ?destination,
-        },
+        query: {'origin': origin, 'destination': destination},
       );
-//كده انا عملت ال request
-
-      //دي ال Type بتاع ال API (get)
-      // TODO(backend): إضافة headers: {'Authorization': 'Bearer <token>'} لما الـ auth يجهز.
-      var response = await http.get(url).timeout(ApiConstants.requestTimeout);
-      // و هو هيرد عليا ب feature response عشان كده عملت ال function دي await
-
-      // ال Response جاي في ال body
-      var responseBody = response.body; //ال body من نوع string
-      // ال body عندي string و هو من نوع json ف هحول من string ل json
-      //string ==> json
-      var json = jsonDecode(responseBody);
-
-      // و انا مش بشتغل ب json بشتغل ب object ف هحول من json ل object
-      //json ==> object
       return RidesResponse.fromJson(json);
 
-      // اختصار لل 3 سطور اللي فوق
-      // RidesResponse.fromJson(jsonDecode(response.body));
 
     } catch (e) {
       rethrow;
@@ -218,22 +173,8 @@ class ApiManager {
       return;
     }
 
-    Uri url = Uri.https(
-      ApiConstants.baseUrl,
-      ApiEndPoints.joinRideApi(rideId),
-    );
-    var response = await http.post(url).timeout(ApiConstants.requestTimeout);
-
-    // أي رد غير 2xx نعتبره فشل ونرجّع رسالة الباك لو موجودة
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      String message = 'Could not send your request. Please try again.';
-      try {
-        message = jsonDecode(response.body)['message'] ?? message;
-      } catch (_) {
-        // الـ body مش json: نسيب الرسالة الافتراضية
-      }
-      throw Exception(message);
-    }
+    // POST {baseUrl}/rides/{rideId}/join مع توكن المستخدم؛ أي رد غير 2xx بيرمي ApiException برسالة الباك
+    await ApiClient.post(ApiEndPoints.joinRideApi(rideId));
   }
 
 }

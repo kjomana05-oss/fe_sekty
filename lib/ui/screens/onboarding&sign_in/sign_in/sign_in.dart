@@ -19,7 +19,7 @@ class SignIn extends StatefulWidget {
   // مصدر عمليات الحساب (حاليًا Mock).
   final AuthRepository repository;
 
-  const SignIn({super.key, this.repository = const MockAuthRepository()});
+  const SignIn({super.key, this.repository = defaultAuthRepository});
 
   @override
   State<SignIn> createState() => _SignInState();

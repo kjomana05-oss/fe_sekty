@@ -20,7 +20,7 @@ class CreateAccount extends StatefulWidget {
 
   const CreateAccount({
     super.key,
-    this.repository = const MockAuthRepository(),
+    this.repository = defaultAuthRepository,
   });
 
   @override

@@ -1,3 +1,4 @@
+import 'package:fe_sekty/api/api_client.dart';
 import 'package:fe_sekty/data/models/car_details_model.dart';
 import 'package:fe_sekty/data/services/car_media_picker.dart';
 import 'package:fe_sekty/data/services/car_setup_repository.dart';
@@ -29,7 +30,7 @@ class YourCarScreen extends StatefulWidget {
   const YourCarScreen({
     super.key,
     this.picker = const MockCarMediaPicker(),
-    this.repository = const InMemoryCarSetupRepository(),
+    this.repository = defaultCarSetupRepository,
   });
 
   @override
@@ -143,7 +144,7 @@ class _YourCarScreenState extends State<YourCarScreen> {
       // استبدال هذه الشاشة حتى يعود Back من Create Ride إلى Home،
       // وليس إلى نموذج الإعداد.
       Navigator.pushReplacementNamed(context, AppRoutes.createRideRouteName);
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       setState(() {
         _isSaving = false;
@@ -152,7 +153,9 @@ class _YourCarScreenState extends State<YourCarScreen> {
           if (slot.remoteRef == null) slot.status = UploadStatus.selected;
         }
       });
-      _showMessage("Couldn't upload your car details. Try again.");
+      _showMessage(error is ApiException
+          ? error.message
+          : "Couldn't upload your car details. Try again.");
     }
   }
 
